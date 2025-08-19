@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Line Clamp 3 Örnekleri</title>
+    <style>
+        /* Line Clamp CSS */
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .line-clamp-1 {
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Örnek stilleri */
+        .example-container {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+
+        .example-box {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: #f9f9f9;
+        }
+
+        .example-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .long-text {
+            line-height: 1.5;
+            color: #666;
+        }
+
+        .responsive-example {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+
+        @media (max-width: 768px) {
+            .responsive-example {
+                -webkit-line-clamp: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="example-container">
+        <h1>Line Clamp Örnekleri</h1>
+        
+        <!-- Line Clamp 1 -->
+        <div class="example-box">
+            <div class="example-title">Line Clamp 1 (Tek Satır)</div>
+            <div class="line-clamp-1 long-text">
+                Bu çok uzun bir metin örneğidir. Bu metin tek satırla sınırlandırılacak ve fazlası "..." ile gösterilecektir. Bu metin gerçekten çok uzun ve tek satıra sığmayacak kadar uzun bir metindir.
+            </div>
+        </div>
+
+        <!-- Line Clamp 2 -->
+        <div class="example-box">
+            <div class="example-title">Line Clamp 2 (İki Satır)</div>
+            <div class="line-clamp-2 long-text">
+                Bu çok uzun bir metin örneğidir. Bu metin iki satırla sınırlandırılacak ve fazlası "..." ile gösterilecektir. Bu metin gerçekten çok uzun ve iki satıra sığmayacak kadar uzun bir metindir. Bu metin devam ediyor ve daha da uzuyor.
+            </div>
+        </div>
+
+        <!-- Line Clamp 3 -->
+        <div class="example-box">
+            <div class="example-title">Line Clamp 3 (Üç Satır)</div>
+            <div class="line-clamp-3 long-text">
+                Bu çok uzun bir metin örneğidir. Bu metin üç satırla sınırlandırılacak ve fazlası "..." ile gösterilecektir. Bu metin gerçekten çok uzun ve üç satıra sığmayacak kadar uzun bir metindir. Bu metin devam ediyor ve daha da uzuyor. Bu metin gerçekten çok uzun ve üç satıra sığmayacak kadar uzun bir metindir.
+            </div>
+        </div>
+
+        <!-- Responsive Line Clamp -->
+        <div class="example-box">
+            <div class="example-title">Responsive Line Clamp (Desktop: 3 satır, Mobil: 2 satır)</div>
+            <div class="responsive-example long-text">
+                Bu çok uzun bir metin örneğidir. Bu metin responsive olarak çalışacak. Desktop'ta 3 satır, mobilde 2 satır gösterecek. Bu metin gerçekten çok uzun ve üç satıra sığmayacak kadar uzun bir metindir. Bu metin devam ediyor ve daha da uzuyor. Bu metin gerçekten çok uzun ve üç satıra sığmayacak kadar uzun bir metindir.
+            </div>
+        </div>
+
+        <!-- Dinamik Line Clamp -->
+        <div class="example-box">
+            <div class="example-title">Dinamik Line Clamp (JavaScript ile)</div>
+            <div id="dynamic-line-clamp" class="long-text">
+                Bu metin JavaScript ile dinamik olarak line clamp uygulanacak. Bu metin gerçekten çok uzun ve üç satıra sığmayacak kadar uzun bir metindir. Bu metin devam ediyor ve daha da uzuyor. Bu metin gerçekten çok uzun ve üç satıra sığmayacak kadar uzun bir metindir.
+            </div>
+            <button onclick="changeLineClamp()" style="margin-top: 10px; padding: 5px 10px;">Satır Sayısını Değiştir</button>
+        </div>
+
+        <!-- Ürün Kartı Örneği -->
+        <div class="example-box">
+            <div class="example-title">Ürün Açıklaması Örneği</div>
+            <div style="border: 1px solid #eee; padding: 15px; border-radius: 8px; background: white;">
+                <h3 style="margin: 0 0 10px 0; color: #333;">Ürün Adı</h3>
+                <div class="line-clamp-3" style="color: #666; font-size: 14px;">
+                    Bu ürün hakkında detaylı açıklama metni. Bu ürün gerçekten harika özelliklere sahip ve müşterilerimiz tarafından çok beğeniliyor. Bu ürün hakkında söylenecek çok şey var ve bu açıklama metni gerçekten çok uzun olabilir. Bu yüzden line clamp kullanarak metni sınırlandırıyoruz.
+                </div>
+                <div style="margin-top: 10px; font-weight: bold; color: #e74c3c;">₺299.99</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dinamik line clamp örneği
+        let currentLines = 3;
+        
+        function changeLineClamp() {
+            const element = document.getElementById('dynamic-line-clamp');
+            currentLines = currentLines === 3 ? 1 : currentLines === 1 ? 2 : 3;
+            
+            // Mevcut stilleri temizle
+            element.style.display = '';
+            element.style.webkitLineClamp = '';
+            element.style.webkitBoxOrient = '';
+            element.style.overflow = '';
+            element.style.textOverflow = '';
+            
+            // Yeni line clamp uygula
+            element.style.display = '-webkit-box';
+            element.style.webkitLineClamp = currentLines;
+            element.style.webkitBoxOrient = 'vertical';
+            element.style.overflow = 'hidden';
+            element.style.textOverflow = 'ellipsis';
+            element.style.wordWrap = 'break-word';
+            element.style.wordBreak = 'break-word';
+        }
+
+        // Sayfa yüklendiğinde dinamik line clamp'ı uygula
+        document.addEventListener('DOMContentLoaded', function() {
+            changeLineClamp();
+        });
+    </script>
+</body>
+</html> 

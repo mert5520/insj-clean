@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPA Sayfa Geçişi Algılama Örneği</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+        .nav button {
+            padding: 10px 15px;
+            border: none;
+            background: #007bff;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .nav button:hover {
+            background: #0056b3;
+        }
+        .content {
+            min-height: 300px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .logs {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-left: 3px solid #007bff;
+            background: white;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SPA Sayfa Geçişi Algılama Sistemi</h1>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="transitionCount">0</div>
+                <div class="stat-label">Toplam Geçiş</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="currentPage">Ana Sayfa</div>
+                <div class="stat-label">Mevcut Sayfa</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="lastMethod">-</div>
+                <div class="stat-label">Son Geçiş Yöntemi</div>
+            </div>
+        </div>
+
+        <div class="nav">
+            <button onclick="navigateTo('home')">Ana Sayfa</button>
+            <button onclick="navigateTo('about')">Hakkımızda</button>
+            <button onclick="navigateTo('products')">Ürünler</button>
+            <button onclick="navigateTo('contact')">İletişim</button>
+            <button onclick="navigateTo('blog')">Blog</button>
+        </div>
+
+        <div class="content" id="mainContent">
+            <h2>Ana Sayfa</h2>
+            <p>Bu bir SPA (Single Page Application) örneğidir. Sayfa geçişlerini algılamak için yukarıdaki butonları kullanabilirsiniz.</p>
+            <p>Sayfa geçişleri aşağıdaki log panelinde görüntülenecektir.</p>
+        </div>
+
+        <h3>Sayfa Geçişi Logları:</h3>
+        <div class="logs" id="logContainer">
+            <div class="log-entry">Sistem başlatıldı...</div>
+        </div>
+    </div>
+
+    <!-- SPA Sayfa Geçişi Algılama Sistemi -->
+    <script>
+        // Basit SPA router
+        const pages = {
+            home: {
+                title: 'Ana Sayfa',
+                content: `
+                    <h2>Ana Sayfa</h2>
+                    <p>Bu bir SPA (Single Page Application) örneğidir. Sayfa geçişlerini algılamak için yukarıdaki butonları kullanabilirsiniz.</p>
+                    <p>Sayfa geçişleri aşağıdaki log panelinde görüntülenecektir.</p>
+                `
+            },
+            about: {
+                title: 'Hakkımızda',
+                content: `
+                    <h2>Hakkımızda</h2>
+                    <p>Biz modern web teknolojileri konusunda uzmanlaşmış bir ekibiz.</p>
+                    <p>SPA geliştirme ve sayfa geçişi algılama konularında deneyimliyiz.</p>
+                `
+            },
+            products: {
+                title: 'Ürünler',
+                content: `
+                    <h2>Ürünlerimiz</h2>
+                    <ul>
+                        <li>Web Uygulamaları</li>
+                        <li>Mobil Uygulamalar</li>
+                        <li>API Geliştirme</li>
+                        <li>Analytics Çözümleri</li>
+                    </ul>
+                `
+            },
+            contact: {
+                title: 'İletişim',
+                content: `
+                    <h2>İletişim</h2>
+                    <p>Bizimle iletişime geçin:</p>
+                    <p>Email: info@example.com</p>
+                    <p>Telefon: +90 555 123 4567</p>
+                `
+            },
+            blog: {
+                title: 'Blog',
+                content: `
+                    <h2>Blog</h2>
+                    <p>En son blog yazılarımız:</p>
+                    <ul>
+                        <li>SPA Geliştirme Rehberi</li>
+                        <li>Sayfa Geçişi Algılama Teknikleri</li>
+                        <li>Modern Web Teknolojileri</li>
+                    </ul>
+                `
+            }
+        };
+
+        let currentPage = 'home';
+        let transitionCount = 0;
+
+        // Sayfa geçişi fonksiyonu
+        function navigateTo(page) {
+            if (pages[page] && page !== currentPage) {
+                // URL'yi güncelle (SPA tarzında)
+                history.pushState({ page }, pages[page].title, `#${page}`);
+                
+                // İçeriği güncelle
+                document.getElementById('mainContent').innerHTML = pages[page].content;
+                document.title = pages[page].title;
+                
+                // İstatistikleri güncelle
+                currentPage = page;
+                transitionCount++;
+                
+                updateStats();
+                addLog(`Sayfa geçişi: ${pages[currentPage].title} (pushState)`);
+                
+                // Sayfa geçişi event'i tetikle
+                triggerPageTransition('pushState');
+            }
+        }
+
+        // İstatistikleri güncelle
+        function updateStats() {
+            document.getElementById('transitionCount').textContent = transitionCount;
+            document.getElementById('currentPage').textContent = pages[currentPage].title;
+        }
+
+        // Log ekle
+        function addLog(message) {
+            const logContainer = document.getElementById('logContainer');
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        // Sayfa geçişi algılama sistemi
+        function triggerPageTransition(method) {
+            const transitionData = {
+                method: method,
+                from: currentPage,
+                to: currentPage,
+                timestamp: Date.now(),
+                transitionCount: transitionCount
+            };
+
+            // Custom event tetikle
+            window.dispatchEvent(new CustomEvent('spa:pageTransition', {
+                detail: transitionData
+            }));
+
+            // Son geçiş yöntemini güncelle
+            document.getElementById('lastMethod').textContent = method;
+        }
+
+        // Popstate event listener (geri/ileri butonları için)
+        window.addEventListener('popstate', (event) => {
+            const page = event.state?.page || 'home';
+            if (pages[page]) {
+                document.getElementById('mainContent').innerHTML = pages[page].content;
+                document.title = pages[page].title;
+                currentPage = page;
+                transitionCount++;
+                updateStats();
+                addLog(`Sayfa geçişi: ${pages[currentPage].title} (popstate)`);
+                triggerPageTransition('popstate');
+            }
+        });
+
+        // SPA sayfa geçişi event listener
+        window.addEventListener('spa:pageTransition', (event) => {
+            console.log('SPA Sayfa Geçişi:', event.detail);
+            addLog(`Event tetiklendi: ${event.detail.method}`);
+        });
+
+        // İlk yükleme
+        updateStats();
+        addLog('SPA sistemi başlatıldı');
+
+        // URL'de hash varsa o sayfaya git
+        if (window.location.hash) {
+            const page = window.location.hash.substring(1);
+            if (pages[page]) {
+                navigateTo(page);
+            }
+        }
+    </script>
+</body>
+</html> 

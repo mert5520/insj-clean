@@ -1,0 +1,115 @@
+/* Popup Outline Fix - Genel Çözüm */
+
+/* Tüm popup elementlerinde outline'ı kaldır */
+.popup *,
+[class*="popup"] *,
+[class*="overlay"] *,
+[class*="modal"] *,
+[class*="dialog"] * {
+    outline: none !important;
+}
+
+/* Focus durumunda da outline'ı kaldır */
+.popup *:focus,
+[class*="popup"] *:focus,
+[class*="overlay"] *:focus,
+[class*="modal"] *:focus,
+[class*="dialog"] *:focus {
+    outline: none !important;
+}
+
+/* Input ve button elementleri için özel durum */
+.popup input:focus,
+.popup button:focus,
+[class*="popup"] input:focus,
+[class*="popup"] button:focus,
+[class*="overlay"] input:focus,
+[class*="overlay"] button:focus,
+[class*="modal"] input:focus,
+[class*="modal"] button:focus,
+[class*="dialog"] input:focus,
+[class*="dialog"] button:focus {
+    outline: none !important;
+    /* İsteğe bağlı olarak border rengini değiştirebilirsiniz */
+    /* border-color: #your-color !important; */
+}
+
+/* Tüm clickable elementler için */
+.popup a:focus,
+.popup button:focus,
+.popup [tabindex]:focus,
+[class*="popup"] a:focus,
+[class*="popup"] button:focus,
+[class*="popup"] [tabindex]:focus,
+[class*="overlay"] a:focus,
+[class*="overlay"] button:focus,
+[class*="overlay"] [tabindex]:focus,
+[class*="modal"] a:focus,
+[class*="modal"] button:focus,
+[class*="modal"] [tabindex]:focus,
+[class*="dialog"] a:focus,
+[class*="dialog"] button:focus,
+[class*="dialog"] [tabindex]:focus {
+    outline: none !important;
+}
+
+/* Webkit tarayıcılar için ek güvenlik */
+.popup *::-webkit-focus-ring-color,
+[class*="popup"] *::-webkit-focus-ring-color,
+[class*="overlay"] *::-webkit-focus-ring-color,
+[class*="modal"] *::-webkit-focus-ring-color,
+[class*="dialog"] *::-webkit-focus-ring-color {
+    outline: none !important;
+}
+
+/* Firefox için ek güvenlik */
+.popup *:-moz-focusring,
+[class*="popup"] *:-moz-focusring,
+[class*="overlay"] *:-moz-focusring,
+[class*="modal"] *:-moz-focusring,
+[class*="dialog"] *:-moz-focusring {
+    outline: none !important;
+}
+
+/* Tüm popup container'ları için */
+.popup,
+[class*="popup"],
+[class*="overlay"],
+[class*="modal"],
+[class*="dialog"] {
+    outline: none !important;
+}
+
+/* Popup içindeki tüm elementler için genel kural */
+.popup *,
+[class*="popup"] *,
+[class*="overlay"] *,
+[class*="modal"] *,
+[class*="dialog"] * {
+    outline: none !important;
+    -webkit-outline: none !important;
+    -moz-outline: none !important;
+}
+
+/* Focus durumunda da aynı kural */
+.popup *:focus,
+[class*="popup"] *:focus,
+[class*="overlay"] *:focus,
+[class*="modal"] *:focus,
+[class*="dialog"] *:focus {
+    outline: none !important;
+    -webkit-outline: none !important;
+    -moz-outline: none !important;
+}
+
+/* Tüm popup elementleri için box-shadow outline'ı da kaldır */
+.popup *:focus,
+[class*="popup"] *:focus,
+[class*="overlay"] *:focus,
+[class*="modal"] *:focus,
+[class*="dialog"] *:focus {
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+    -moz-box-shadow: none !important;
+} 

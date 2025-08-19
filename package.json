@@ -1,0 +1,13 @@
+{
+  "name": "csv-processor",
+  "version": "1.0.0",
+  "description": "CSV processing script",
+  "main": "process_csv.js",
+  "scripts": {
+    "start": "node process_csv.js"
+  },
+  "dependencies": {
+    "csv-parser": "^3.0.0",
+    "csv-writer": "^1.6.0"
+  }
+} 
