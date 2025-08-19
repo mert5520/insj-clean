@@ -316,7 +316,3 @@ height: 9px;
 .ins-custom-label:nth-of-type(5) {
     margin-left: 19%;
 }
-
-.ins-preview-wrapper *:focus-visible {
-    box-shadow: unset !important;
-}

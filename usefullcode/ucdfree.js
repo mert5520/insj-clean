@@ -67,7 +67,7 @@ Insider.__external.cp = {
 };
 
 Insider.__external.cp.init({
-    attributes: ['em'] /* OPT-176898 */
+    attributes: ['c_referral_program', 'em', 'pn'] /* OPT-176898 */
 });
 
 if (Insider.fns.hasParameter('profile_id=')) {
@@ -91,6 +91,7 @@ if (Insider.fns.hasParameter('profile_id=')) {
 
                 if (!Insider.fns.isUndefined(variationId) && !Insider.storage.localStorage.get(storageName)) {
                     Insider.campaign.info.clearVisibleCampaignsByType('ON-PAGE');
+                
                     Insider.campaign.info.show(variationId);
                 }
             }
