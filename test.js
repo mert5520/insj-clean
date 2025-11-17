@@ -1,52 +1,384 @@
-Insider.__external.lt={apiUrl:`https://falcon.useinsider.com/api/v1/log-tracking/hit/${Insider.partner.name}`,pages:["AfterPayment","Cart","Wishlist","Product","RegSuccess","Category","Main"],navInfo:[navigator.userAgent,navigator.platform,Intl?.DateTimeFormat?.().resolvedOptions?.()?.timeZone,`${screen.width}x${screen.height}`,screen.colorDepth,navigator.hardwareConcurrency,navigator.deviceMemory,Insider.storage.localStorage.get("userLocation")?.country,Insider.storage.localStorage.get("userLocation")?.city,Insider.storage.localStorage.get("userLocation")?.request],storage:{name:"ins-log-tracking",_get(){return Insider.storage.localStorage.get(this.name)??[]},_set(t,e=3){Insider.storage.localStorage.set({name:this.name,value:t,expires:e})},_remove(){Insider.storage.localStorage.remove(this.name)}},init(t){this.options=t,this._send()},_send(){const t=Insider.fns.encode(Array.from(Insider.fns.encode(Insider.fns.stringify(this.get()||{}))).map(t=>String.fromCharCode(t.charCodeAt(0)^33+Insider.partner.name.length)).join(""));this._fetchWithRetry({url:this.apiUrl,payload:{log:t},timeout:333,maxAttempts:3}).then(()=>{this.log.track&&(delete this.log.track,this.storage._remove())})},get(){return this.log={t:Insider.dateHelper.now(),gt:Insider.generateTime,iid:Insider.getUserId(),lid:`${this._getId()}.${this._hash(this.navInfo.join("|"),16)}`,own:this.options?.owner??"",task:this.options?.task??"",url:window.location.href.slice(0,333),ref:document.referrer?new URL(document.referrer).hostname:"",lang:Insider.systemRules.call("getLang"),loc:Insider.systemRules.call("getLocale"),page:this.pages.find(t=>Insider.systemRules.call(`isOn${t}Page`))??"Other",lgn:Insider.systemRules.call("isUserLoggedIn"),ioe:Insider.fns.isObject(this._getInsiderObject()),brw:{na:Insider.browser.name,v:Insider.browser.version,pl:Insider.browser.getPlatform()},cart:{iar:Insider.fns.isArray(Insider.storage.localStorage.get("paid-products")),cas:Insider.storageAccessor.totalCartAmount(),pps:Insider.storageAccessor.paidProducts().length,ca:Insider.systemRules.call("getTotalCartAmount"),pp:(Insider.systemRules.call("getPaidProducts")??[]).length,cur:Insider.systemRules.call("getCurrency")}},this.options?.custom&&(this.log.cus=this.options?.custom),Insider.systemRules.call("isOnAfterPaymentPage")&&!Insider.fns.isUndefined(this._getDataFromIO("transaction"))&&(this.log.iot=this._getDataFromIO("transaction"),delete this.log.ioe),Insider.errorBag._errors.length>0&&(this.log.err=Insider.errorBag._errors.length),Insider.dom('script[src*="ins.js"]').length>1&&(this.log.sl=Insider.dom('script[src*="ins.js"]').length),Insider.dom("iframe#insider-worker").exists()||(this.log.iw=0),Insider.fns.isEmptyArray(this.storage._get())||(this.log.track=this.storage._get()),this.log},_getId(){const t=`${this.storage.name}-id`,e=window.localStorage.getItem(t)??this._hash(Insider.getUserId()||this.navInfo.join("|")+Insider.dateHelper.now(),16);return window.localStorage.getItem(t)||localStorage.setItem(t,e),e.slice(0,16)},async _fetchWithRetry(t){for(let e=1;e<=t.maxAttempts;e++)try{const s=await fetch(t.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(t.payload)});if(!s.ok)throw new Error(`[Error][Attempt:${e}] Log Tracking: ${s.status}`);return void Insider.logger.log(`[Success][${this.options.task}] Log Tracking`)}catch(s){Insider.logger.log(`[Error][Attempt:${e}] Log Tracking: ${Insider.fns.stringify(s)}`),e<t.maxAttempts&&await new Promise(e=>setTimeout(e,t.timeout))}},track(t,e){this.storageData=this.storage._get(),this.lastLog=this.storageData[this.storageData.length-1]??{},this.trackLog={id:t,path:window.location.pathname,iar:Insider.fns.isArray(Insider.storage.localStorage.get("paid-products")),cas:Insider.storageAccessor.totalCartAmount(),pps:Insider.storageAccessor.paidProducts().length,ca:Insider.systemRules.call("getTotalCartAmount"),pp:(Insider.systemRules.call("getPaidProducts")??[]).length},Insider.fns.isUndefined(e)||(this.trackLog.data=[e]),this._isSameLastLog(t,e)?(this.trackLog.lc=this.lastLog.lc+1||2,this.storageData[this.storageData.length-1]=this.trackLog):this.storageData.push(this.trackLog),this.storage._set(this.storageData)},_isSameLastLog(t,e){return this.lastLog.id===t&&this.lastLog.cas===Insider.storageAccessor.totalCartAmount()&&this.lastLog.pps===Insider.storageAccessor.paidProducts().length&&this.lastLog.ca===Insider.systemRules.call("getTotalCartAmount")&&this.lastLog.pp===(Insider.systemRules.call("getPaidProducts")??[]).length&&this.lastLog.iar===Insider.fns.isArray(Insider.storage.localStorage.get("paid-products"))&&Insider.fns.stringify((this.lastLog.data??[])[0])===Insider.fns.stringify(e)},_hash(t,e=33){const s=(t,e)=>t<<e|t>>>32-e,r=[...(new TextEncoder).encode(t),128],i=8*r.length-8;for(;(r.length+8)%64!=0;)r.push(0);for(let t=7;t>=0;t--)r.push(i>>>8*t&255);let[a,o,n,g,l]=[1732584193,4023233417,2562383102,271733878,3285377520];for(let t=0;t<r.length;t+=64){const e=Array(80).fill(0);for(let s=0;s<16;s++){const i=t+4*s;e[s]=r[i]<<24|r[i+1]<<16|r[i+2]<<8|r[i+3]}for(let t=16;t<80;t++)e[t]=s(e[t-3]^e[t-8]^e[t-14]^e[t-16],1);let[i,d,c,h,I]=[a,o,n,g,l];for(let t=0;t<80;t++){const r=t<20?d&c|~d&h:t<40?d^c^h:t<60?d&c|d&h|c&h:d^c^h,a=t<20?1518500249:t<40?1859775393:t<60?2400959708:3395469782,o=s(i,5)+r+I+a+e[t]>>>0;[i,d,c,h,I]=[o,i,s(d,30),c,h]}[a,o,n,g,l]=[a+i>>>0,o+d>>>0,n+c>>>0,g+h>>>0,l+I>>>0]}return[a,o,n,g,l].map(t=>t.toString(16).padStart(8,"0")).join("").slice(0,e)},_getInsiderObject:()=>Insider.insiderObject||window.insider_object,_getDataFromIO(t){return this._getInsiderObject()?.[t]}};
+var smartRecommender;
+var mainWrapper = '.ins-preview-wrapper-' + camp.id + ' .ins-mobile-web-smart-recommender-main-wrapper';
 
-Insider.__external.lt.init({
-    owner: 'yunus.temizel@useinsider.com',
-    task: 'SRTR-29091',
-});
+var templateConfig = {
+    campaign: camp,
+    classes: {
+        hideRecommenderClass: 'ins-display-none'
+    },
+    selectors: {
+        smartRecommenderMainWrapper: mainWrapper,
+        recommendationBody: mainWrapper + ' .ins-mobile-web-smart-recommender-body',
+        productWrapper: mainWrapper + ' .ins-mobile-web-smart-recommender-box-item',
+        innerProductWrapper: mainWrapper + ' .ins-mobile-web-smart-recommender-inner-box',
+        productAttributeWrapper: '.ins-product-attribute-wrapper',
+        editableAfterClickText: '.ins-editable-after-click-text',
+        addToCartWrapper: mainWrapper + ' .ins-add-to-cart-wrapper, ' + mainWrapper + ' .ins-clone-product-div-button',
+        addToCartContent: mainWrapper + ' .ins-product-add-to-cart',
+        goToProductWrapper: mainWrapper + ' .ins-go-to-product-button',
+    },
+    settings: {
+        isDiscountTypePercentage: '#{{Discount Type}}' !== 'percentage',
+        isDiscountPriceNone: '#{{Discount Price}}' === 'ins-hide',
+        badgeStatus: '#{{Discount Badge}}' === 'block'
+    },
+    /* opt-62182 start */
+    hooks: {
+        manageDynamicAttributes: {
+            self: function (item) {
+                if (!this.global.isOnApi) {
+                    return false;
+                }
 
-/* OPT-201490 START */
-(() => {
-    'use strict';
+                var itemProductAttributes = item.product_attributes || {};
 
-    const taskId = '201490';
-    const mainContainer = 'fancybox-container';
-    let popupNumber = '';
+                this.global.itemContainer.find(this.global.selectors.productAttributeWrapper)
+                    .each(function (index, selector) {
+                        var elementAttrName = selector.getAttribute('data-element-name').replace('@', '');
+                        var attrValue = itemProductAttributes[elementAttrName];
 
-    const { firstPopup, secondPopup, submitButton } = {
-        firstPopup: `#${ mainContainer }-1`,
-        secondPopup: `#${ mainContainer }-2`,
-        submitButton: `.${ mainContainer } .membership-action-button.hover-btn-pink:contains("ÜYE OL"):first`
+                        if (elementAttrName === 'rating') {
+                            return;
+                        }
+
+                        Insider.dom(selector).find('.ins-dynamic-element-tag').text(attrValue);
+
+                        if (
+                            Insider.fns.isUndefined(attrValue) ||
+                            Insider.fns.isEmptyString(attrValue) ||
+                            Insider.fns.isNull(attrValue)
+                        ) {
+                            return selector.style.setProperty('display', 'none', 'important');
+                        }
+
+                        selector.style.setProperty('display', 'block', 'important');
+                        Insider.dom(selector).closest('.ins-dynamic-text-area').addClass('ins-display-inline');
+                    });
+
+                return true;
+            },
+            after: function (item) {
+                var currentCurrency = Insider.systemRules.call('getCurrency') || '';
+                var itemProductAttributes = item.product_attributes || {};
+                var currencySymbol = ((this.global.priceManager.currencyFormatRules || {})[currentCurrency] || {})
+                    .symbol || '';
+                var $savedPrice = this.global.itemContainer
+                    .find('.ins-element-product-attribute[data-element-name="@saved_price"]');
+                var $productRatingNumber = this.global.itemContainer
+                    .find('.ins-element-product-attribute[data-element-name="@rating"]');
+                var starRatingPercantage = Number(itemProductAttributes.rating) * 20;
+
+                this.global.itemContainer.find('.wrap-product-attributes-and-add-to-cart')
+                    .after($savedPrice);
+
+                this.global.itemContainer
+                    .find('.ins-element-product-attribute[data-element-name="@description"] .ins-dynamic-element-tag')
+                    .text(itemProductAttributes.description + ' - ' + itemProductAttributes.perfume_size + 'ML');
+
+                $savedPrice.find('.ins-dynamic-element-tag')
+                    .text('Save ' + currencySymbol + itemProductAttributes.saved_price);
+
+                this.global.itemContainer.find('.ins-element-product-attribute[data-element-name="@perfume_size"]')
+                    .css('display', 'none');
+
+                if (itemProductAttributes.rating === '') {
+                    $productRatingNumber.nodes[0].style.setProperty('display', 'none', 'important');
+                } else {
+                    $productRatingNumber.nodes[0].style.setProperty('display', 'flex', 'important');
+                    $productRatingNumber.find('.ins-filled-star').nodes[0].style
+                        .setProperty('width', starRatingPercantage + '%', 'important');
+                }
+
+                if ((itemProductAttributes.saved_price || '').length === 0) {
+                    $savedPrice.nodes[0].style.setProperty('display', 'none', 'important');
+                } else {
+                    $savedPrice.nodes[0].style.setProperty('display', 'block', 'important');
+                }
+                /* OPT-64291 START */
+                item.image_url = item.image_url.replace('https', 'http');
+                
+                if (typeof Insider.__external.getMobileOperatingSystem === 'function' &&
+                Insider.__external.getMobileOperatingSystem() === 'iOS') {
+                    item.image_url = item.image_url.replace('httpss', 'https');
+                    item.image_url = item.image_url.replace('http', 'https');
+                }
+
+                this.global.itemContainer.find('.ins-image-box').css('background-image', 'url("' + item.image_url + '")');
+                /* OPT-64291 END */
+
+                /* OPT-132143 START */
+                if (item.price[currentCurrency] === item.original_price[currentCurrency]) {
+                    this.global.itemContainer.find('[data-element-name="@saved_price"]').css('opacity', 0);
+                } else {
+                    this.global.itemContainer.find('[data-element-name="@saved_price"]').css('opacity', 1);
+                }
+                /* OPT-132143 END */
+            }
+        },
+        fillPriceRelatedContent: {
+            after: function (item) {
+                var currentCurrency = Insider.systemRules.call('getCurrency') || '';
+                var price = (item.original_price || {})[currentCurrency] || 0;
+                var $productPrice = this.global.itemContainer.find('.ins-product-price');
+                var priceText = $productPrice.text().replace(' ', '');
+                var discountedPrice = (item.price || {})[currentCurrency] || 0;
+                var $productDiscount = this.global.itemContainer.find('.ins-product-discount');
+
+                if (price !== discountedPrice) {
+                    var discountedPriceText = 'RRP ' + $productDiscount.text().replace(' ', '');
+
+                    $productPrice.text('ONLY ' + priceText);
+
+                    $productDiscount.text(discountedPriceText);
+                    $productDiscount.nodes[0].style.setProperty('display', 'block', 'important');
+                } else {
+                    $productPrice.text(priceText);
+
+                    $productDiscount.nodes[0].style.setProperty('display', 'none', 'important');
+                }
+            }
+        }
+    }
+    /* opt-62182 end */
+};
+
+var setSliderConfig = function () {
+    templateConfig.sliderConfig = {
+        elements: {
+            wrapper: mainWrapper + ' .ins-mobile-web-smart-recommender-body-wrapper',
+            ul: mainWrapper + ' .ins-mobile-web-smart-recommender-body',
+            arrowWrapper: mainWrapper + ' .ins-slider-arrow-wrapper',
+            next: mainWrapper + ' .ins-slider-next',
+            prev: mainWrapper + ' .ins-slider-prev',
+            contentWrapper: '.ins-content-wrapper-' + camp.id,
+            productImageBox: mainWrapper + ' .ins-product-box .ins-image-box',
+            addToCartText: mainWrapper + ' .add-to-cart-text',
+            addToCartIcon: mainWrapper + ' .ins-add-to-cart-icon',
+            addToCart: mainWrapper + ' .ins-add-product-to-cart-button',
+            productAttributesAndAddToCartWrapper: mainWrapper + ' .wrap-product-attributes-and-add-to-cart',
+            innerProductWrapper: mainWrapper + ' .ins-mobile-web-smart-recommender-inner-box',
+            productNameWrapper: mainWrapper + ' .ins-product-name-container'
+        },
+        settings: {
+            betweenItemMargin: Number('#{{Product Margin}}') * 2,
+            eachItemWidth: Number('#{{Product Area.Width}}') || 180,
+            itemCount: Insider.dom(templateConfig.selectors.productWrapper).length,
+            windowItemCount: Number('#{{Display Product Number}}'),
+            numberOfRows: Number('#{{Number of Rows}}'),
+            isResponsiveMode: '#{{Responsive Design}}' === 'true',
+            productNameWidth: '#{{Product Name Area.Width}}px' || '100%',
+            slidingItemCount: Number('#{{Sliding Number}}') || 1,
+            isLoopActive: '#{{Slider Loop}}' === 'true',
+            sizeWidth: '#{{Size.Width}}',
+            imageAreaHeight: '#{{Image Area.Height}}' || '200px',
+            addToCartButtonWidth: '#{{Add to Cart Size.Width}}',
+            addToCartButtonHeight: '#{{Add to Cart Size.Height}}' || '32px',
+            goToProductButtonHeight: '#{{Go to Product.Height}}' || '32px',
+            isAddToCartWithImage: '#{{Add To Cart Button Image Checkbox}}' === 'true',
+            isArrowImage: '#{{Arrow Image Checkbox}}' === 'true',
+            isAddToCartTextButtonActive: '#{{Add to Cart Button Type}}' === 'text_button',
+            multipleRowClass: 'multiple-row',
+            textActive: 'ins-add-to-cart-text-button-active',
+            iconActive: 'ins-add-to-cart-icon-button-active',
+            addToCartWithImageClass: 'ins-add-to-cart-button-with-image',
+            responsiveModeActiveClass: 'ins-responsive-mode-active',
+            arrowWrapperClass: 'ins-arrow-with-border',
+            arrowWithBackgroundClass: 'ins-arrow-with-background'
+        }
+    };
+};
+
+// Override slider module for this template
+var sliderInit = function (callback) {
+    setSliderConfig();
+
+    var settings = templateConfig.sliderConfig.settings;
+    var elements = templateConfig.sliderConfig.elements;
+    var smartRecommenderSlider = smartRecommender.sliderManager();
+
+    smartRecommenderSlider.setDimensions = function () {
+        var recommenderWrapperWidth = Number(settings.sizeWidth) || Insider.dom(elements.contentWrapper).width();
+        var windowItemCount = settings.isResponsiveMode ?
+            settings.windowItemCount :
+            (recommenderWrapperWidth / (settings.eachItemWidth + settings.betweenItemMargin));
+        var eachItemWidth = (recommenderWrapperWidth / windowItemCount) - settings.betweenItemMargin;
+
+        smartRecommenderSlider.setSetting('windowItemCount', windowItemCount);
+        smartRecommenderSlider.setSetting('eachItemWidth', eachItemWidth);
+
+        Insider.dom(elements.wrapper).width(recommenderWrapperWidth);
+        Insider.dom(elements.productImageBox).height(settings.imageAreaHeight);
+        // Shows up images in here to prevent multiple image request on network
+        Insider.dom(elements.productImageBox).css('display', 'flex');
+        Insider.dom(templateConfig.selectors.productWrapper).width(eachItemWidth);
+        Insider.dom(elements.ul).width((eachItemWidth + settings.betweenItemMargin) * settings.itemCount);
+        Insider.dom(templateConfig.selectors.goToProductWrapper).height(settings.goToProductButtonHeight);
+
+        smartRecommenderSlider.setAddToCartDimensions();
+
+        if (settings.isResponsiveMode) {
+            Insider.dom(templateConfig.sliderConfig.elements.productNameWrapper)
+                .attr('style', 'width:' + settings.productNameWidth + ' !important');
+        }
+
+        return smartRecommenderSlider;
     };
 
-    const setStorage = (isSubmit, storageNumber) => {
-        if (!Insider.fns.isEmptyString(storageNumber)) {
-            popupNumber = storageNumber;
+    smartRecommenderSlider.setAddToCartDimensions = function () {
+        if (!settings.isAddToCartTextButtonActive) {
+            Insider.dom(elements.innerProductWrapper)
+                .removeClass(settings.textActive)
+                .addClass(settings.iconActive);
+        } else {
+            Insider.dom(elements.innerProductWrapper)
+                .removeClass(settings.iconActive)
+                .addClass(settings.textActive);
+        }
 
-            Insider.storage.localStorage.set({
-                name: isSubmit ? `ins-${ storageNumber }-popup-signup-completed-${ taskId }`
-                    : `ins-${ storageNumber }-popup-shown-${ taskId }`,
-                value: true,
-                expires: Insider.dateHelper.addDay(365)
-            });
+        if (settings.addToCartButtonHeight) {
+            Insider.dom(elements.addToCart).height(settings.addToCartButtonHeight);
+        }
+
+        if (settings.addToCartButtonWidth) {
+            Insider.dom(elements.addToCart).width(settings.addToCartButtonWidth);
+        }
+
+        if (settings.isAddToCartWithImage) {
+            Insider.dom(elements.addToCart).addClass(settings.addToCartWithImageClass);
+            Insider.dom(elements.addToCartText).parent().remove();
+            Insider.dom(elements.addToCartIcon).remove();
         }
     };
 
-    Insider.fns.onElementLoaded(firstPopup, () => {
-        setStorage(false, 'first');
-    }).listen();
+    smartRecommenderSlider.construct = function () {
+        Insider.dom(smartRecommenderSlider.elements.wrapper)
+            .toggleClass(settings.responsiveModeActiveClass, smartRecommenderSlider.settings.isResponsiveMode);
 
-    Insider.fns.onElementLoaded(secondPopup, () => {
-        setStorage(false, 'second');
-    }).listen();
+        Insider.dom(elements.ul).attr('data-current', 0);
+        smartRecommenderSlider.setArrowIcons();
+        smartRecommenderSlider.setDimensions();
+        smartRecommenderSlider.bindMobileEvents();
+        smartRecommenderSlider.checkRtlStatus();
 
-    Insider.eventManager.once(`click.submit:form:${ taskId }`, submitButton, () => {
-        Insider.utils.opt.ajaxListener((url, response, data) => {
-            if (Insider.fns.has(url, 'uye/register') && !Insider.fns.isNull(data)
-                && !Insider.fns.isEmptyString(popupNumber)) {
-                setStorage(true, popupNumber);
-            }
-        });
+        return smartRecommenderSlider;
+    };
+Insider.dom('.personalized-component.personalized-component--standalone.js-personalized-component.js-product-tile-container.product_carousel__wrapper').remove();
+
+    smartRecommenderSlider.construct();
+
+    if (callback instanceof Function) {
+        callback(smartRecommenderSlider);
+    }
+
+    return smartRecommenderSlider;
+};
+
+templateConfig.functions = {
+    sliderInit: sliderInit,
+    cloneProductDivJs: new Function(''),
+    setSliderConfig: setSliderConfig
+};
+
+var templateInit = function () {
+    smartRecommender = new Insider.campaign.smartRecommender();
+    smartRecommender.init(templateConfig);
+};
+
+if (typeof Insider.campaign.smartRecommender === 'undefined') {
+    Insider.request.script({
+        src: Insider.__external.EITRI_URL + 'ins-smart-recommender.js?migration=true',
+        success: templateInit
     });
-})();
-/* OPT-201490 END */
+} else {
+    templateInit();
+}
+
+Insider.eventManager.on('framelessInited' + camp.id, templateInit);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
